@@ -5,6 +5,8 @@
     const DT_RAW = Math.floor(FP32 / 10);
     const MICRO = 1_000_000;
     const MAX_AS = 480;
+    const MIN_DOUBLE_CHANCE = 0;
+    const MAX_DOUBLE_CHANCE = 100;
     const STEP_AS = 0.001;
 
     const $ = id => document.getElementById(id);
@@ -12,6 +14,8 @@
     let data = null;
     let ageOptions = [];
     let itemOptions = [];
+
+    const breakpointCache = new Map();
 
     const CACHE_KEYS = {
         AGE: "attackSpeedCalc_age",
@@ -22,12 +26,90 @@
     };
 
     function loadFromCache(key, fallback) {
-        const value = localStorage.getItem(key);
-        return value ?? fallback;
+        try {
+            return localStorage.getItem(key) ?? fallback;
+        } catch {
+            // Storage can be disabled by browser privacy settings or sandboxing.
+            return fallback;
+        }
     }
 
     function saveToCache(key, value) {
-        localStorage.setItem(key, value);
+        try {
+            localStorage.setItem(key, value);
+        } catch {
+            // Storage can be disabled by browser privacy settings or sandboxing.
+        }
+    }
+
+    function validateData(payload) {
+        if (!payload || !payload.ages || typeof payload.ages !== "object") {
+            throw new Error("WeaponData.json is missing its age dictionary.");
+        }
+
+        if (!Array.isArray(payload.items) || payload.items.length === 0) {
+            throw new Error("WeaponData.json contains no items.");
+        }
+
+        const keys = new Set();
+        const skinPairs = new Map();
+
+        for (const [index, item] of payload.items.entries()) {
+            if (!item || !["weapon", "skin"].includes(item.kind)) {
+                throw new Error(`Item ${index} has an unsupported kind.`);
+            }
+            if (typeof item.displayName !== "string" || !item.displayName.trim()) {
+                throw new Error(`Item ${index} is missing a display name.`);
+            }
+            if (!["melee", "ranged"].includes(item.category)) {
+                throw new Error(`${item.displayName} has an invalid category.`);
+            }
+            if (!Number.isInteger(item.index) || item.index < 0) {
+                throw new Error(`${item.displayName} has an invalid item index.`);
+            }
+            if (!Number.isFinite(item.windup) || item.windup <= 0 ||
+                !Number.isFinite(item.attackDuration) || item.attackDuration <= 0) {
+                throw new Error(`${item.displayName} has invalid weapon timing data.`);
+            }
+            if (typeof item.isRanged !== "boolean") {
+                throw new Error(`${item.displayName} is missing its ranged flag.`);
+            }
+
+            if (item.kind === "weapon") {
+                if (!Number.isInteger(item.age) || !Object.hasOwn(payload.ages, String(item.age))) {
+                    throw new Error(`${item.displayName} refers to an unknown age.`);
+                }
+                if (item.isRanged !== (item.category === "ranged")) {
+                    throw new Error(`${item.displayName} has inconsistent ranged metadata.`);
+                }
+            } else {
+                if (item.age !== null || !Number.isInteger(item.skinId) ||
+                    typeof item.baseSetId !== "string" || !item.baseSetId.trim()) {
+                    throw new Error(`${item.displayName} has incomplete skin identifiers.`);
+                }
+
+                const pair = skinPairs.get(item.skinId) ?? new Set();
+                if (pair.has(item.category)) {
+                    throw new Error(`Skin ID ${item.skinId} has duplicate ${item.category} entries.`);
+                }
+                pair.add(item.category);
+                skinPairs.set(item.skinId, pair);
+            }
+
+            const key = itemKey(item);
+            if (keys.has(key)) {
+                throw new Error(`Duplicate item key found for ${item.displayName}.`);
+            }
+            keys.add(key);
+        }
+
+        for (const [skinId, categories] of skinPairs) {
+            if (!categories.has("melee") || !categories.has("ranged")) {
+                throw new Error(`Skin ID ${skinId} is missing its melee or ranged entry.`);
+            }
+        }
+
+        return payload;
     }
 
     function ceilDiv(a, b) {
@@ -39,7 +121,7 @@
     }
 
     function getIncrement(asBonus) {
-        const speedMicro = toFd6Raw((1 + asBonus / 100));
+        const speedMicro = toFd6Raw(1 + asBonus / 100);
         return Math.floor((DT_RAW * speedMicro) / FP32);
     }
 
@@ -52,21 +134,17 @@
         const firstTicks = Math.max(1, ceilDiv(windupRaw, inc));
         const timerAtFirstHit = firstTicks * inc;
         const normalCooldownTicks = Math.max(1, ceilDiv(durationRaw - timerAtFirstHit, inc));
-
         const normalTicks = firstTicks + normalCooldownTicks + 1;
 
         const resetRaw = Math.floor(windupRaw * 3 / 4);
         const gapTicks = Math.max(1, ceilDiv(windupRaw - resetRaw, inc));
         const timerAtSecondHit = resetRaw + gapTicks * inc;
-
         const postDoubleCooldownTicks = Math.max(1, ceilDiv(durationRaw - timerAtSecondHit, inc));
         const postDoubleTicks = postDoubleCooldownTicks + 1 + firstTicks;
-
         const doubleTicks = gapTicks + postDoubleTicks;
 
         return {
             inc,
-
             speedMultiplier: 1 + asBonus / 100,
 
             // Normal hit -> next normal hit.
@@ -86,7 +164,6 @@
             // First hit -> second hit.
             gapTicks,
             gap: gapTicks / 10,
-
             timerAtSecondHit,
 
             // Second hit -> next normal hit.
@@ -101,23 +178,41 @@
         };
     }
 
-    function buildBreakpoints(windup, attackDuration, mode) {
-        const rows = [];
-        let previous = null;
+    function buildBreakpoints(windup, attackDuration) {
+        const normalRows = [];
+        const doubleRows = [];
+        let previousNormal = null;
+        let previousDouble = null;
         const maxIndex = Math.round(MAX_AS / STEP_AS);
 
         for (let i = 0; i <= maxIndex; i++) {
             const as = i * STEP_AS;
-            const t = calculate(as, windup, attackDuration);
-            const value = mode === "normal" ? t.normalTicks : t.doubleTicks;
+            const timing = calculate(as, windup, attackDuration);
 
-            if (previous === null || value !== previous) {
-                rows.push({ as, ...t });
-                previous = value;
+            if (timing.normalTicks !== previousNormal) {
+                normalRows.push({ as, ...timing });
+                previousNormal = timing.normalTicks;
+            }
+
+            if (timing.doubleTicks !== previousDouble) {
+                doubleRows.push({ as, ...timing });
+                previousDouble = timing.doubleTicks;
             }
         }
 
-        return rows;
+        return { normalRows, doubleRows };
+    }
+
+    function getBreakpoints(item) {
+        const key = `${toFd6Raw(item.windup)}:${toFd6Raw(item.attackDuration)}`;
+        let result = breakpointCache.get(key);
+
+        if (!result) {
+            result = buildBreakpoints(item.windup, item.attackDuration);
+            breakpointCache.set(key, result);
+        }
+
+        return result;
     }
 
     function effectiveTime(t, dc) {
@@ -125,6 +220,20 @@
             t.normalCycle * (1 - dc) +
             t.doubleCycle * dc
         ) / (1 + dc);
+    }
+
+    function boundedNumber(value, min, max, fallback = min) {
+        const parsed = Number(value);
+        if (!Number.isFinite(parsed)) return fallback;
+        return Math.max(min, Math.min(max, parsed));
+    }
+
+    function normalizeInput(id, min, max) {
+        const input = $(id);
+        const value = boundedNumber(input.value, min, max, min);
+        const normalized = Math.round(value * 10) / 10;
+        input.value = normalized.toFixed(1);
+        return normalized;
     }
 
     function formatAs(x) {
@@ -146,6 +255,10 @@
 
     function ageLabel(age) {
         return data?.ages?.[String(age)] ?? `Age ${age}`;
+    }
+
+    function itemKey(item) {
+        return `${item.kind}:${item.age ?? "skin"}:${item.category}:${item.index}:${item.baseSetId ?? ""}`;
     }
 
     function rebuildItemOptions() {
@@ -179,7 +292,6 @@
             .map(item => sameTimingSkinIds.has(item.skinId) ? { ...item, displayCategory: "melee & ranged" } : item);
 
         const groups = { sameTiming: [], melee: [], ranged: [] };
-
         for (const item of itemOptions) {
             const group = age === "skins" && sameTimingSkinIds.has(item.skinId) ? "sameTiming" : item.category;
             groups[group]?.push(item);
@@ -203,8 +315,8 @@
             const items = groups[category];
             if (!items.length) return "";
             return `<optgroup label="${groupLabels[category]}">` +
-                items.map((item, i) => {
-                    const label = `${escapeHtml(item.displayName ?? (item.kind === "skin" ? "Unnamed skin" : "Unnamed weapon"))}${Number.isFinite(item.windup) ? ` (${item.windup.toFixed(3)}s)` : ""}`;
+                items.map(item => {
+                    const label = `${escapeHtml(item.displayName)} (${item.windup.toFixed(3)}s)`;
                     return `<option value="${escapeHtml(itemKey(item))}">${label}</option>`;
                 }).join("") +
                 "</optgroup>";
@@ -214,10 +326,6 @@
         if ([...$("weapon").options].some(o => o.value === cached)) {
             $("weapon").value = cached;
         }
-    }
-
-    function itemKey(item) {
-        return `${item.kind}:${item.age ?? "skin"}:${item.category}:${item.index}:${item.baseSetId ?? ""}`;
     }
 
     function getSelectedItem() {
@@ -252,47 +360,42 @@
         return { className: "", html: "" };
     }
 
-    function renderNormalTable(currentAs, windup, attackDuration) {
-        const rows = buildBreakpoints(windup, attackDuration, "normal");
-        $("normalRows").innerHTML = rows.map((r, i) => {
-            const status = statusForBreakpoint(rows, i, currentAs);
+    function renderNormalTable(currentAs, rows) {
+        $("normalRows").innerHTML = rows.map((row, index) => {
+            const status = statusForBreakpoint(rows, index, currentAs);
             return `<tr class="${status.className}">
-            <td>${formatAs(r.as)}</td>
-            <td>${formatSec(r.normalCycle)}</td>
-            <td>${r.normalTicks}</td>
-            <td>${status.html}</td>
-        </tr>`;
-        }).join("");
-    }
-
-    function renderDoubleTable(currentAs, windup, attackDuration) {
-        const rows = buildBreakpoints(windup, attackDuration, "double");
-        $("doubleRows").innerHTML = rows.map((r, i) => {
-            const status = statusForBreakpoint(rows, i, currentAs);
-            return `<tr class="${status.className}">
-                <td>${formatAs(r.as)}</td>
-                <td>${formatSec(r.doubleCycle)}</td>
-                <td>${formatSec(r.gap)}</td>
-                <td>${formatSec(r.afterSecond)}</td>
+                <td>${formatAs(row.as)}</td>
+                <td>${formatSec(row.normalCycle)}</td>
+                <td>${row.normalTicks}</td>
                 <td>${status.html}</td>
             </tr>`;
         }).join("");
-        return rows;
     }
 
-    function renderTargets(rows, currentAs, windup, attackDuration, dc) {
-        const now = calculate(currentAs, windup, attackDuration);
-        const nowEffective = effectiveTime(now, dc);
-        const upcoming = rows.filter(r => r.as > currentAs).slice(0, 3);
+    function renderDoubleTable(currentAs, rows) {
+        $("doubleRows").innerHTML = rows.map((row, index) => {
+            const status = statusForBreakpoint(rows, index, currentAs);
+            return `<tr class="${status.className}">
+                <td>${formatAs(row.as)}</td>
+                <td>${formatSec(row.doubleCycle)}</td>
+                <td>${formatSec(row.gap)}</td>
+                <td>${formatSec(row.afterSecond)}</td>
+                <td>${status.html}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    function renderTargets(rows, currentAs, currentTiming, dc) {
+        const nowEffective = effectiveTime(currentTiming, dc);
+        const upcoming = rows.filter(row => row.as > currentAs).slice(0, 3);
 
         $("targets").innerHTML = upcoming.length
-            ? upcoming.map(r => {
-                const t = calculate(r.as, windup, attackDuration);
-                const effective = effectiveTime(t, dc);
+            ? upcoming.map(row => {
+                const effective = effectiveTime(row, dc);
                 const gain = nowEffective > 0 ? (1 - effective / nowEffective) * 100 : 0;
                 return `<div class="target">
-                    <strong>${formatAs(r.as)}</strong>
-                    <span>${formatSec(t.doubleCycle)} double cycle · ${formatSec(effective, 3)}/hit · ${gain.toFixed(1)}% faster effective timing</span>
+                    <strong>${formatAs(row.as)}</strong>
+                    <span>${formatSec(row.doubleCycle)} double cycle · ${formatSec(effective, 3)}/hit · ${gain.toFixed(1)}% faster effective timing</span>
                 </div>`;
             }).join("")
             : '<div class="target"><strong>+480.0%</strong><span>No further Double Attack breakpoint within the configured gear cap.</span></div>';
@@ -310,37 +413,37 @@
 
     function render() {
         const item = getSelectedItem();
-
-        if (!item || !Number.isFinite(item.windup) || !Number.isFinite(item.attackDuration)) {
-            renderEmptyState("The selected item has no WindupTime or AttackDuration.");
+        if (!item) {
+            renderEmptyState("No weapon or skin is available for the selected age.");
             return;
         }
 
-        const as = Math.max(0, Math.min(MAX_AS, Number($("attackSpeed").value) || 0));
-        const dc = Math.max(0, Math.min(100, Number($("doubleChance").value) || 0)) / 100;
-        const t = calculate(as, item.windup, item.attackDuration);
-        const name = item.displayName ?? (item.kind === "skin" ? "Unnamed skin" : "Unnamed weapon");
+        const as = boundedNumber($("attackSpeed").value, 0, MAX_AS, 0);
+        const dc = boundedNumber($("doubleChance").value, MIN_DOUBLE_CHANCE, MAX_DOUBLE_CHANCE, 0) / 100;
+        const timing = calculate(as, item.windup, item.attackDuration);
+        const name = item.displayName;
+        const category = item.displayCategory ?? item.category;
+        const breakpoints = getBreakpoints(item);
 
         $("windup").textContent = `${item.windup.toFixed(3)}s`;
-        const category = item.displayCategory ?? item.category;
         $("skinWeapon").textContent = `${name} · ${category} · ${item.attackDuration.toFixed(3)}s duration`;
-        $("normalCycle").textContent = formatSec(t.normalCycle);
-        $("hitGap").textContent = formatSec(t.gap);
-        $("doubleCycle").textContent = formatSec(t.doubleCycle);
+        $("normalCycle").textContent = formatSec(timing.normalCycle);
+        $("hitGap").textContent = formatSec(timing.gap);
+        $("doubleCycle").textContent = formatSec(timing.doubleCycle);
 
-        $("speedMultiplier").textContent = `${t.speedMultiplier.toFixed(6)}×`;
-        $("increment").textContent = `${(t.inc / MICRO).toFixed(6)}s/tick`;
-        $("firstTicks").textContent = t.firstTicks;
-        $("recoveryTicks").textContent = t.normalCooldownTicks;
+        $("speedMultiplier").textContent = `${timing.speedMultiplier.toFixed(6)}×`;
+        $("increment").textContent = `${(timing.inc / MICRO).toFixed(6)}s/tick`;
+        $("firstTicks").textContent = timing.firstTicks;
+        $("recoveryTicks").textContent = timing.normalCooldownTicks;
         $("idleTicks").textContent = 1;
-        $("effectiveTime").textContent = `${effectiveTime(t, dc).toFixed(3)}s`;
+        $("effectiveTime").textContent = `${effectiveTime(timing, dc).toFixed(3)}s`;
 
         $("doubleHeading").textContent = `${name} · ${category} Double Attack`;
         $("windupTag").textContent = `${item.windup.toFixed(3)}s windup · ${item.attackDuration.toFixed(3)}s duration`;
 
-        renderNormalTable(as, item.windup, item.attackDuration);
-        const rows = renderDoubleTable(as, item.windup, item.attackDuration);
-        renderTargets(rows, as, item.windup, item.attackDuration, dc);
+        renderNormalTable(as, breakpoints.normalRows);
+        renderDoubleTable(as, breakpoints.doubleRows);
+        renderTargets(breakpoints.doubleRows, as, timing, dc);
     }
 
     async function init() {
@@ -348,11 +451,7 @@
             const response = await fetch("WeaponData.json");
             if (!response.ok) throw new Error(`WeaponData.json returned ${response.status}.`);
 
-            data = await response.json();
-            if (!Array.isArray(data.items) || !data.items.length) {
-                throw new Error("WeaponData.json contains no items.");
-            }
-
+            data = validateData(await response.json());
             renderAgeOptions();
 
             const cachedAge = loadFromCache(CACHE_KEYS.AGE, String(ageOptions[0]));
@@ -362,8 +461,11 @@
 
             rebuildItemOptions();
 
-            $("attackSpeed").value = loadFromCache(CACHE_KEYS.ATTACK_SPEED, "0.0");
-            $("doubleChance").value = loadFromCache(CACHE_KEYS.DOUBLE_CHANCE, "0.0");
+            const cachedAttackSpeed = boundedNumber(loadFromCache(CACHE_KEYS.ATTACK_SPEED, "0.0"), 0, MAX_AS, 0);
+            const cachedDoubleChance = boundedNumber(loadFromCache(CACHE_KEYS.DOUBLE_CHANCE, "0.0"), MIN_DOUBLE_CHANCE, MAX_DOUBLE_CHANCE, 0);
+            $("attackSpeed").value = cachedAttackSpeed.toFixed(1);
+            $("doubleChance").value = cachedDoubleChance.toFixed(1);
+
             const cachedPrecision = loadFromCache(CACHE_KEYS.BREAKPOINT_PRECISION, "3");
             $("breakpointPrecision").value = ["1", "3"].includes(cachedPrecision) ? cachedPrecision : "3";
 
@@ -383,11 +485,24 @@
                 render();
             });
 
-            ["attackSpeed", "doubleChance"].forEach(id => {
-                $(id).addEventListener("input", () => {
-                    saveToCache(CACHE_KEYS[id.toUpperCase()], $(id).value);
-                    render();
-                });
+            $("attackSpeed").addEventListener("input", () => {
+                saveToCache(CACHE_KEYS.ATTACK_SPEED, $("attackSpeed").value);
+                render();
+            });
+            $("attackSpeed").addEventListener("change", () => {
+                const value = normalizeInput("attackSpeed", 0, MAX_AS);
+                saveToCache(CACHE_KEYS.ATTACK_SPEED, value.toFixed(1));
+                render();
+            });
+
+            $("doubleChance").addEventListener("input", () => {
+                saveToCache(CACHE_KEYS.DOUBLE_CHANCE, $("doubleChance").value);
+                render();
+            });
+            $("doubleChance").addEventListener("change", () => {
+                const value = normalizeInput("doubleChance", MIN_DOUBLE_CHANCE, MAX_DOUBLE_CHANCE);
+                saveToCache(CACHE_KEYS.DOUBLE_CHANCE, value.toFixed(1));
+                render();
             });
 
             render();
