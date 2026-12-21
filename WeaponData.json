@@ -707,7 +707,7 @@
       "index": 3,
       "skinId": 3,
       "baseSetId": "LeprechaunSet",
-      "windup": 0.31666669994592667,
+      "windup": 0.31666669249534607,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -720,7 +720,7 @@
       "index": 4,
       "skinId": 4,
       "baseSetId": "FlowerSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.783333420753479,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -733,7 +733,7 @@
       "index": 5,
       "skinId": 5,
       "baseSetId": "DruidSet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -746,7 +746,7 @@
       "index": 6,
       "skinId": 6,
       "baseSetId": "BunnySet",
-      "windup": 0.9333333000540733,
+      "windup": 0.9333332777023315,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -759,7 +759,7 @@
       "index": 7,
       "skinId": 7,
       "baseSetId": "ClownSet",
-      "windup": 0.7666666998993605,
+      "windup": 0.7666667103767395,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -772,7 +772,7 @@
       "index": 8,
       "skinId": 8,
       "baseSetId": "MillionaireSet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -785,7 +785,7 @@
       "index": 9,
       "skinId": 9,
       "baseSetId": "FishbowlSet",
-      "windup": 0.9333333000540733,
+      "windup": 0.9333332777023315,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -798,7 +798,7 @@
       "index": 10,
       "skinId": 10,
       "baseSetId": "EagleSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -811,7 +811,7 @@
       "index": 11,
       "skinId": 11,
       "baseSetId": "SkaterSet",
-      "windup": 0.7333333001006395,
+      "windup": 0.7333332896232605,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -824,7 +824,7 @@
       "index": 12,
       "skinId": 12,
       "baseSetId": "CatSet",
-      "windup": 0.19999999995343387,
+      "windup": 0.20000000298023224,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -837,7 +837,7 @@
       "index": 13,
       "skinId": 13,
       "baseSetId": "SharkSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -850,7 +850,7 @@
       "index": 14,
       "skinId": 14,
       "baseSetId": "MushroomSet",
-      "windup": 0.7333333001006395,
+      "windup": 0.7333332896232605,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -863,7 +863,7 @@
       "index": 15,
       "skinId": 15,
       "baseSetId": "AnubisSet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -876,7 +876,7 @@
       "index": 16,
       "skinId": 16,
       "baseSetId": "BoxerSet",
-      "windup": 0.916664999909699,
+      "windup": 0.9166650176048279,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -889,7 +889,7 @@
       "index": 17,
       "skinId": 17,
       "baseSetId": "DarkPlanetWarriorSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -902,7 +902,7 @@
       "index": 18,
       "skinId": 18,
       "baseSetId": "CubeguySet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -915,7 +915,7 @@
       "index": 19,
       "skinId": 19,
       "baseSetId": "LavamanSet",
-      "windup": 0.9666665999684483,
+      "windup": 0.966666579246521,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -928,7 +928,7 @@
       "index": 20,
       "skinId": 20,
       "baseSetId": "ChefSet",
-      "windup": 0.7666666998993605,
+      "windup": 0.7666667103767395,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -941,7 +941,7 @@
       "index": 21,
       "skinId": 21,
       "baseSetId": "KingSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.716666579246521,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -954,7 +954,7 @@
       "index": 22,
       "skinId": 22,
       "baseSetId": "KnightSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.716666579246521,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -967,7 +967,7 @@
       "index": 23,
       "skinId": 23,
       "baseSetId": "DemonSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -980,7 +980,7 @@
       "index": 24,
       "skinId": 24,
       "baseSetId": "SkeletonSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.783333420753479,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -993,7 +993,7 @@
       "index": 25,
       "skinId": 25,
       "baseSetId": "MummySet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1006,7 +1006,7 @@
       "index": 26,
       "skinId": 26,
       "baseSetId": "ReaperSet",
-      "windup": 0.5666666999459267,
+      "windup": 0.5666667222976685,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1019,7 +1019,7 @@
       "index": 3,
       "skinId": 3,
       "baseSetId": "LeprechaunSet",
-      "windup": 0.31666669994592667,
+      "windup": 0.31666669249534607,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1045,7 +1045,7 @@
       "index": 5,
       "skinId": 5,
       "baseSetId": "DruidSet",
-      "windup": 0.9499999999534339,
+      "windup": 0.949999988079071,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1058,7 +1058,7 @@
       "index": 6,
       "skinId": 6,
       "baseSetId": "BunnySet",
-      "windup": 0.9333333000540733,
+      "windup": 0.9333332777023315,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1071,7 +1071,7 @@
       "index": 7,
       "skinId": 7,
       "baseSetId": "ClownSet",
-      "windup": 0.7666666998993605,
+      "windup": 0.7666667103767395,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1084,7 +1084,7 @@
       "index": 8,
       "skinId": 8,
       "baseSetId": "MillionaireSet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1097,7 +1097,7 @@
       "index": 9,
       "skinId": 9,
       "baseSetId": "FishbowlSet",
-      "windup": 0.9333333000540733,
+      "windup": 0.9333332777023315,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1110,7 +1110,7 @@
       "index": 10,
       "skinId": 10,
       "baseSetId": "EagleSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1123,7 +1123,7 @@
       "index": 11,
       "skinId": 11,
       "baseSetId": "SkaterSet",
-      "windup": 0.7333333001006395,
+      "windup": 0.7333332896232605,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1136,7 +1136,7 @@
       "index": 12,
       "skinId": 12,
       "baseSetId": "CatSet",
-      "windup": 0.19999999995343387,
+      "windup": 0.20000000298023224,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1149,7 +1149,7 @@
       "index": 13,
       "skinId": 13,
       "baseSetId": "SharkSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1162,7 +1162,7 @@
       "index": 14,
       "skinId": 14,
       "baseSetId": "MushroomSet",
-      "windup": 0.7333333001006395,
+      "windup": 0.7333332896232605,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1175,7 +1175,7 @@
       "index": 15,
       "skinId": 15,
       "baseSetId": "AnubisSet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1188,7 +1188,7 @@
       "index": 16,
       "skinId": 16,
       "baseSetId": "BoxerSet",
-      "windup": 0.916664999909699,
+      "windup": 0.9166650176048279,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1201,7 +1201,7 @@
       "index": 17,
       "skinId": 17,
       "baseSetId": "DarkPlanetWarriorSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1214,7 +1214,7 @@
       "index": 18,
       "skinId": 18,
       "baseSetId": "CubeguySet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1227,7 +1227,7 @@
       "index": 19,
       "skinId": 19,
       "baseSetId": "LavamanSet",
-      "windup": 0.9666666390839964,
+      "windup": 0.9666666388511658,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1240,7 +1240,7 @@
       "index": 20,
       "skinId": 20,
       "baseSetId": "ChefSet",
-      "windup": 0.7666666998993605,
+      "windup": 0.7666667103767395,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1253,7 +1253,7 @@
       "index": 21,
       "skinId": 21,
       "baseSetId": "KingSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.716666579246521,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1266,7 +1266,7 @@
       "index": 22,
       "skinId": 22,
       "baseSetId": "KnightSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.716666579246521,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1279,7 +1279,7 @@
       "index": 23,
       "skinId": 23,
       "baseSetId": "DemonSet",
-      "windup": 0.8999999999068677,
+      "windup": 0.8999999761581421,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1292,7 +1292,7 @@
       "index": 24,
       "skinId": 24,
       "baseSetId": "SkeletonSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.783333420753479,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1305,7 +1305,7 @@
       "index": 25,
       "skinId": 25,
       "baseSetId": "MummySet",
-      "windup": 0.6666667000390589,
+      "windup": 0.6666666865348816,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1318,7 +1318,7 @@
       "index": 26,
       "skinId": 26,
       "baseSetId": "ReaperSet",
-      "windup": 0.5666666999459267,
+      "windup": 0.5666667222976685,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1331,7 +1331,7 @@
       "index": 27,
       "skinId": 27,
       "baseSetId": "MothSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.7166666388511658,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1344,7 +1344,7 @@
       "index": 27,
       "skinId": 27,
       "baseSetId": "MothSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.7166666388511658,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1357,7 +1357,7 @@
       "index": 28,
       "skinId": 28,
       "baseSetId": "ShadowSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.5,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1370,7 +1370,7 @@
       "index": 28,
       "skinId": 28,
       "baseSetId": "ShadowSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.5,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1383,7 +1383,7 @@
       "index": 29,
       "skinId": 29,
       "baseSetId": "GuardianSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.716666579246521,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1396,7 +1396,85 @@
       "index": 29,
       "skinId": 29,
       "baseSetId": "GuardianSet",
-      "windup": 0.7166665999684483,
+      "windup": 0.716666579246521,
+      "attackDuration": 1.5,
+      "isRanged": true
+    },
+    {
+      "kind": "skin",
+      "age": null,
+      "displayName": "Dinosaur",
+      "category": "melee",
+      "type": "Weapon",
+      "index": 30,
+      "skinId": 30,
+      "baseSetId": "DinosaurSet",
+      "windup": 0.716666579246521,
+      "attackDuration": 1.5,
+      "isRanged": false
+    },
+    {
+      "kind": "skin",
+      "age": null,
+      "displayName": "Dinosaur",
+      "category": "ranged",
+      "type": "Weapon",
+      "index": 30,
+      "skinId": 30,
+      "baseSetId": "DinosaurSet",
+      "windup": 0.716666579246521,
+      "attackDuration": 1.5,
+      "isRanged": true
+    },
+    {
+      "kind": "skin",
+      "age": null,
+      "displayName": "Zeus",
+      "category": "melee",
+      "type": "Weapon",
+      "index": 31,
+      "skinId": 31,
+      "baseSetId": "ZeusSet",
+      "windup": 0.6833333373069763,
+      "attackDuration": 1.5,
+      "isRanged": false
+    },
+    {
+      "kind": "skin",
+      "age": null,
+      "displayName": "Zeus",
+      "category": "ranged",
+      "type": "Weapon",
+      "index": 31,
+      "skinId": 31,
+      "baseSetId": "ZeusSet",
+      "windup": 0.6833333373069763,
+      "attackDuration": 1.5,
+      "isRanged": true
+    },
+    {
+      "kind": "skin",
+      "age": null,
+      "displayName": "Frog",
+      "category": "melee",
+      "type": "Weapon",
+      "index": 32,
+      "skinId": 32,
+      "baseSetId": "FrogSet",
+      "windup": 0.716666579246521,
+      "attackDuration": 1.5,
+      "isRanged": false
+    },
+    {
+      "kind": "skin",
+      "age": null,
+      "displayName": "Frog",
+      "category": "ranged",
+      "type": "Weapon",
+      "index": 32,
+      "skinId": 32,
+      "baseSetId": "FrogSet",
+      "windup": 0.716666579246521,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1409,7 +1487,7 @@
       "index": 0,
       "skinId": 0,
       "baseSetId": "SantaSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.783333420753479,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1422,7 +1500,7 @@
       "index": 0,
       "skinId": 0,
       "baseSetId": "SantaSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.783333420753479,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1435,7 +1513,7 @@
       "index": 1,
       "skinId": 1,
       "baseSetId": "SkiSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.7666667103767395,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1448,7 +1526,7 @@
       "index": 1,
       "skinId": 1,
       "baseSetId": "SkiSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.7666667103767395,
       "attackDuration": 1.5,
       "isRanged": true
     },
@@ -1461,7 +1539,7 @@
       "index": 2,
       "skinId": 2,
       "baseSetId": "SnowmanSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.783333420753479,
       "attackDuration": 1.5,
       "isRanged": false
     },
@@ -1474,7 +1552,7 @@
       "index": 2,
       "skinId": 2,
       "baseSetId": "SnowmanSet",
-      "windup": 0.7833334000315517,
+      "windup": 0.783333420753479,
       "attackDuration": 1.5,
       "isRanged": true
     },
